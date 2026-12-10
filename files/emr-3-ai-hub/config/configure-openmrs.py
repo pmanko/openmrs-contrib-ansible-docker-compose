@@ -326,7 +326,7 @@ def reconcile_querystore_account(
                 "systemId": service_username,
                 "password": service_password,
                 "person": {
-                    "names": [{"givenName": "Med Agent", "familyName": "Hub"}],
+                    "names": [{"givenName": "OpenMRS AI", "familyName": "Engine"}],
                     "gender": "U",
                 },
                 "roles": [role_uuid],
