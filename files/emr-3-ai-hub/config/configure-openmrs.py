@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Configure OpenMRS for ChartSearchAI + med-agent-hub on stack startup.
+"""Configure OpenMRS for ChartSearchAI + openmrs-ai-engine on stack startup.
 
 Idempotently:
 1. Waits for OpenMRS REST API to accept admin credentials and verifies
@@ -7,11 +7,11 @@ Idempotently:
 2. Reconciles the least-privileged QueryStore service role and account
    holding the exact 10 OpenMRS Core read privileges required by QueryStore.
 3. Configures ChartSearchAI Global Properties so the module routes clinical
-   answer requests through med-agent-hub while wiring bundled inference to
+   answer requests through openmrs-ai-engine while wiring bundled inference to
    the shared llama-router and clearing stale chartMode overrides.
 4. Verifies QueryStore indexing completeness and patient record reads under
-   the med-agent-hub service account, optionally reconciles eval-* research
-   accounts, and checks med-agent-hub's /v1/models endpoint.
+   the openmrs-ai-engine service account, optionally reconciles eval-* research
+   accounts, and checks openmrs-ai-engine's /v1/models endpoint.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ import urllib.request
 from typing import Any
 
 
-ROLE_NAME = "Med Agent Hub Patient Reader"
-DEFAULT_SERVICE_USERNAME = "med-agent-hub"
+ROLE_NAME = "OpenMRS AI Engine Patient Reader"
+DEFAULT_SERVICE_USERNAME = "openmrs-ai-engine"
 DEFAULT_SAMPLE_PATIENT_UUID = "dd75c020-1691-11df-97a5-7038c432aabf"
 CORE_READ_PRIVILEGES: tuple[str, ...] = (
     "Get Patients",
@@ -303,7 +303,7 @@ def reconcile_querystore_account(
     role = client.exact("role", "name", ROLE_NAME)
     role_payload = {
         "name": ROLE_NAME,
-        "description": "Read-only patient chart access for the med-agent-hub service.",
+        "description": "Read-only patient chart access for the openmrs-ai-engine service.",
         "privileges": privilege_uuids,
         "inheritedRoles": [],
     }
@@ -561,7 +561,7 @@ def main() -> int:
     ).strip()
     service_password = os.environ.get("QUERYSTORE_PASSWORD", "")
     hub_endpoint_url = os.environ.get(
-        "CHARTSEARCH_HUB_ENDPOINT_URL", "http://med-agent-hub:8080/v1/chat/completions"
+        "CHARTSEARCH_HUB_ENDPOINT_URL", "http://openmrs-ai-engine:8080/v1/chat/completions"
     ).strip()
     hub_presets_json = resolve_hub_presets_json(os.environ.get("CHARTSEARCH_HUB_PRESETS", ""))
     providers_enabled = os.environ.get("CHARTSEARCH_PROVIDERS_ENABLED", "hub").strip()
@@ -572,7 +572,7 @@ def main() -> int:
     ).strip()
     bundled_model_name = os.environ.get("CHARTSEARCH_BUNDLED_MODEL_NAME", "gemma-4-12b").strip()
     reference_date = os.environ.get("CHARTSEARCHAI_REFERENCE_DATE", "").strip()
-    hub_base_url = os.environ.get("HUB_BASE_URL", "http://med-agent-hub:8080").strip()
+    hub_base_url = os.environ.get("HUB_BASE_URL", "http://openmrs-ai-engine:8080").strip()
     hub_api_key = os.environ.get("CHARTSEARCH_HUB_API_KEY", "").strip()
     eval_password = os.environ.get("EVALUATION_PASSWORD", "").strip()
     hiv_baseline_enabled = os.environ.get("HIV_BASELINE_ENABLED", "true").strip().lower() not in {
